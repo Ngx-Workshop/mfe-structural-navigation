@@ -110,13 +110,47 @@ describe('Structural navigation', () => {
     await fixture.whenStable();
     const trigger = fixture.nativeElement.querySelector('button.nav-item') as HTMLButtonElement;
     expect(trigger).not.toBeNull();
+    expect(trigger.hasAttribute('ngxButton')).toBeTrue();
+    expect(trigger.getAttribute('aria-label')).toBe('FULL resources');
     expect(trigger.querySelector('i.devicon-angular-plain')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('a.nav-item img')?.getAttribute('src')).toBe('/assets/home.svg');
+    expect(fixture.nativeElement.querySelector('a.nav-item')?.hasAttribute('ngxButton')).toBeTrue();
+    const link = fixture.nativeElement.querySelector('a.nav-item') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('/home');
+    expect(link.tabIndex).toBe(0);
+    link.focus();
+    expect(document.activeElement).toBe(link);
+    trigger.focus();
     trigger.click();
     fixture.detectChanges();
     await fixture.whenStable();
     expect(document.querySelector('[role="menu"]')?.textContent).toContain('FULL workshops');
+    expect(document.querySelector('[role="menu"] a')?.getAttribute('href')).toBe('/workshops');
     expect(document.querySelector('[role="menu"] img')?.getAttribute('src')).toBe('https://cdn.example.com/science.png');
+    const panel = document.querySelector('[role="menu"]')!;
+    const detached = new Promise<void>((resolve, reject) => {
+      const observer = new MutationObserver(() => {
+        if (!panel.isConnected) {
+          clearTimeout(timeout);
+          observer.disconnect();
+          resolve();
+        }
+      });
+      const timeout = setTimeout(() => {
+        observer.disconnect();
+        reject(new Error('Menu did not detach after Escape'));
+      }, 500);
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+    panel.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true })
+    );
+    await detached;
+    await fixture.whenStable();
+    expect(document.querySelector('[role="menu"]')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    trigger.click();
+    await fixture.whenStable();
     fixture.componentRef.setInput('mode', 'compact');
     fixture.detectChanges();
     await fixture.whenStable();

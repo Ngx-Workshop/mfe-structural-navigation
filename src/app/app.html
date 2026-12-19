@@ -28,6 +28,11 @@
           @if (item.children.length) {
             <button
               mat-button
+
+              ngxButton
+              shape="beveled"
+              surface="outline"
+              motion="none"
               class="nav-item"
               [matMenuTriggerFor]="children"
               [attr.aria-label]="item.menuItemText"
@@ -56,6 +61,10 @@
           } @else {
             <a
               mat-button
+              ngxButton
+              shape="beveled"
+              surface="outline"
+              motion="none"
               class="nav-item"
               [routerLink]="['/', item.routeUrl]"
               routerLinkActive="is-active"

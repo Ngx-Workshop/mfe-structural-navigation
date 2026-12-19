@@ -60,7 +60,13 @@ For more information on using the Angular CLI, including detailed command refere
 
 ## Design system and structural modes
 
-Uses `@tmdjr/ngx-workshop-design-system` 21.0.2. The remote owns its markup and application navigation; shared tokens, NgxButton and public Material styles provide the visual system. No application menu data or mode policy is exported from the design system.
+Uses `@tmdjr/ngx-workshop-design-system` 21.0.11. The remote owns its markup and application navigation; shared tokens, NgxButton and public Material styles provide the visual system. No application menu data or mode policy is exported from the design system.
+
+Native Material route links and submenu commands use the released button directive
+with motion disabled, matching the header treatment. Icon controls and menu items
+remain Material controls because the release has no equivalent icon/menu directive.
+Their accessible labels, active-route semantics, disclosures and focus behavior
+remain owned by this remote and Material.
 
 `full`, `relaxed`, and `compact` select distinct presentations. Header and rail menu data still comes from `getFilteredNavigationBySubtypeAndState` using the current role and uppercase mode. A viewport change never changes that query or substitutes a different mode. `disabled` renders no chrome.
 
