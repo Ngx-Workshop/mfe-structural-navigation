@@ -70,6 +70,24 @@ Federated CSS is supplied by the shells: root Ngx tokens and button styles, plus
 
 Validation: production build and ChromeHeadless component tests. Browser review uses representative local menu data at 320, 390, 720, 1024 and 1440px across all three enabled modes; it is not a backend or deployed-service integration test.
 
+### Cross-journey active state
+
+The shell and learner remotes share `@angular/router` as a federation singleton.
+Workshops include the workshop/lesson URL in an activity's `returnTo` query
+parameter. Coding labs and assessment return actions use `Router.navigateByUrl`;
+there is no separate navigation event bridge. This remote's `RouterLinkActive`
+owns both the active class and `aria-current="page"` on destination links.
+
+The component regression tests cover programmatic returns from both journeys,
+workshop/lesson query parameters, and browser back/forward using Angular's mock
+Location. They verify exactly one highlighted/current destination and disclosure
+closure without forcing change detection after navigation.
+
+These source-level cases pass with the installed dependencies. A reported stale
+activity highlight is not reproduced here; the tests do not verify deployed
+remote versions or live menu data. No runtime workaround is applied without
+evidence of the failing integration.
+
 Verified on 2026-10-26: all 45 mode/viewport combinations fit without horizontal overflow. Header and rail keyboard submenu focus/escape, route highlighting, mobile disclosure, guest sign-in visibility and palette selection passed. Desktop/mobile accessibility scans found no serious or critical violations.
 
 ## Federation production regression check

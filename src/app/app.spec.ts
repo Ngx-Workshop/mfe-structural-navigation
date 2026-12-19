@@ -1,17 +1,25 @@
-import { provideZonelessChangeDetection } from '@angular/core';
+import { Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
+import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { NavigationEnd, provideRouter, Router } from '@angular/router';
 import { NgxNavigationalListService } from '@tmdjr/ngx-navigational-list';
-import { of } from 'rxjs';
+import { filter, firstValueFrom, of } from 'rxjs';
 import { App } from './app';
+
+@Component({ template: '' })
+class JourneyPage {}
 
 describe('Structural navigation', () => {
   const navigation = {
     setRoleState: jasmine.createSpy('setRoleState'),
-    getFilteredNavigationBySubtypeAndState: jasmine
-      .createSpy('filter')
-      .and.callFake((_subtype: string, mode: string) =>
+    getFilteredNavigationBySubtypeAndState: jasmine.createSpy('filter'),
+  };
+  beforeEach(async () => {
+    navigation.setRoleState.calls.reset();
+    navigation.getFilteredNavigationBySubtypeAndState.calls.reset();
+    navigation.getFilteredNavigationBySubtypeAndState.and.callFake((_subtype: string, mode: string) =>
         of([
           {
             menuItemText: `${mode} home`,
@@ -35,17 +43,18 @@ describe('Structural navigation', () => {
             ],
           },
         ])
-      ),
-  };
-  beforeEach(async () => {
-    navigation.setRoleState.calls.reset();
-    navigation.getFilteredNavigationBySubtypeAndState.calls.reset();
+      );
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
         provideZonelessChangeDetection(),
         provideNoopAnimations(),
-        provideRouter([]),
+        provideRouter([
+          { path: 'workshops', children: [{ path: 'overview', component: JourneyPage }] },
+          { path: 'coding-labs', children: [{ path: 'results/:id', component: JourneyPage }] },
+          { path: 'take-assessment-test', children: [{ path: 'results/:id', component: JourneyPage }] },
+        ]),
+        provideLocationMocks(),
         { provide: NgxNavigationalListService, useValue: navigation },
       ],
     }).compileComponents();
@@ -113,4 +122,55 @@ describe('Structural navigation', () => {
     await fixture.whenStable();
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
+
+  for (const journey of ['coding-labs', 'take-assessment-test']) {
+    it(`updates active links after returning from ${journey} and browser back/forward`, async () => {
+      navigation.getFilteredNavigationBySubtypeAndState.and.returnValue(of(
+        ['workshops', 'coding-labs', 'take-assessment-test'].map((routeUrl) => ({
+          menuItemText: routeUrl,
+          routeUrl,
+          navSvgPath: '/assets/home.svg',
+          headerSvgPath: '/assets/home.svg',
+          children: [],
+        }))
+      ));
+      const fixture = TestBed.createComponent(App);
+      fixture.componentRef.setInput('role', 'regular');
+      fixture.componentRef.setInput('mode', 'full');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const router = TestBed.inject(Router);
+      const location = TestBed.inject(Location);
+      router.setUpLocationChangeListener();
+      const workshopUrl = '/workshops/overview?workshop=workshop-1&page=lesson-2';
+      const activityUrl = `/${journey}/results/attempt-1?returnTo=${encodeURIComponent(workshopUrl)}`;
+      const expectActive = (path: string) => {
+        const host = fixture.nativeElement as HTMLElement;
+        expect(Array.from(host.querySelectorAll('a.nav-item.is-active')).map((link) => link.getAttribute('href')))
+          .toEqual([`/${path}`]);
+        expect(Array.from(host.querySelectorAll('a.nav-item[aria-current="page"]')).map((link) => link.getAttribute('href')))
+          .toEqual([`/${path}`]);
+      };
+      await router.navigateByUrl(activityUrl);
+      await fixture.whenStable();
+      expectActive(journey);
+      fixture.componentInstance.mobileOpen.set(true);
+      await router.navigateByUrl(workshopUrl);
+      await fixture.whenStable();
+      expect(router.url).toBe(workshopUrl);
+      expectActive('workshops');
+      expect(fixture.componentInstance.mobileOpen()).toBeFalse();
+      const back = firstValueFrom(router.events.pipe(filter((event) => event instanceof NavigationEnd)));
+      location.back();
+      await back;
+      await fixture.whenStable();
+      expectActive(journey);
+      const forward = firstValueFrom(router.events.pipe(filter((event) => event instanceof NavigationEnd)));
+      location.forward();
+      await forward;
+      await fixture.whenStable();
+      expect(router.url).toBe(workshopUrl);
+      expectActive('workshops');
+    });
+  }
 });
