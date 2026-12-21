@@ -7,8 +7,8 @@
       (keydown.escape)="onEscape($event)"
     >
       <a class="brand" routerLink="/" aria-label="Ngx Workshop home" (click)="closeNavigation()">
-        <mat-icon aria-hidden="true">tips_and_updates</mat-icon>
-        <span class="brand-copy">NGX <span>WORKSHOP</span></span>
+        <span class="brand-mark" aria-hidden="true" [style.mask-image]="launchMask"></span>
+        <span class="brand-copy">Ngx Workshop</span>
       </a>
       <button
         mat-icon-button

@@ -110,6 +110,11 @@ describe('Structural navigation', () => {
       fixture.detectChanges();
       await fixture.whenStable();
       expect(fixture.nativeElement.querySelector('nav').dataset.mode).toBe(mode);
+      const brand = fixture.nativeElement.querySelector('a.brand') as HTMLAnchorElement;
+      expect(brand.getAttribute('href')).toBe('/');
+      expect(brand.getAttribute('aria-label')).toBe('Ngx Workshop home');
+      expect(brand.textContent?.trim()).toBe('Ngx Workshop');
+      expect(brand.querySelector<HTMLElement>('.brand-mark')?.style.maskImage).toContain('url(');
       expect(fixture.nativeElement.textContent).toContain(`${mode.toUpperCase()} home`);
       expect(fixture.nativeElement.textContent).not.toContain(
         `${mode === 'compact' ? 'FULL' : 'COMPACT'} home`
