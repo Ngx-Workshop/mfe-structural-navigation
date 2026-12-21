@@ -54,10 +54,7 @@
 .structural-nav .nav-item:hover,
 .structural-nav .nav-item.is-active {
   color: var(--ngx-color-primary);
-  background: var(--ngx-color-surface);
-}
-.structural-nav .nav-item.is-active {
-  box-shadow: inset 3px 0 var(--ngx-color-primary);
+  background: var(--ngx-color-primary);
 }
 .utilities {
   display: flex;
@@ -140,6 +137,7 @@
   height: auto;
   padding: 0.875rem 0.5rem;
   text-align: start;
+  justify-content: space-between;
 }
 .item-label {
   white-space: normal;
@@ -154,9 +152,7 @@
   flex-direction: column;
   padding-block-start: 1rem;
 }
-.structural-nav[data-mode='full'] .nav-item {
-  min-block-size: 80px;
-}
+
 @media (min-width: 721px) {
   [data-mode='relaxed'] .brand {
     font-size: 0.71875rem;
