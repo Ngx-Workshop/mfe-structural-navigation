@@ -54,7 +54,7 @@
 .structural-nav .nav-item:hover,
 .structural-nav .nav-item.is-active {
   color: var(--ngx-color-primary);
-  background: var(--ngx-color-primary);
+  background: none;
 }
 .utilities {
   display: flex;
@@ -142,7 +142,7 @@
 .item-label {
   white-space: normal;
   overflow-wrap: anywhere;
-  font-size: 0.75rem;
+  font-size: 1rem;
 }
 .expand {
   margin-inline-start: auto;
