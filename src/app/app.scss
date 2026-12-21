@@ -28,6 +28,7 @@
   letter-spacing: -0.04em;
   text-decoration: none;
   white-space: nowrap;
+  flex-direction: column;
 }
 .brand-mark {
   flex: none;
@@ -120,13 +121,14 @@
 }
 .brand {
   justify-content: center;
-  font-size: 1rem;
+  font-size: 1.3rem;
   padding-block: 0.5rem 1rem;
   border-block-end: 1px solid var(--ngx-color-border);
 }
 .links {
   flex-direction: column;
   flex: 1;
+  margin-top: 0.5rem;
 }
 .section-label {
   padding: 1rem 0.5rem 0.5rem;
