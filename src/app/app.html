@@ -28,7 +28,6 @@
           @if (item.children.length) {
             <button
               mat-button
-
               ngxButton
               shape="beveled"
               surface="outline"
@@ -58,7 +57,7 @@
                 </a>
               }
             </mat-menu>
-          } @else {
+          } @else if (item.routeUrl !== 'settings' || vm.role === 'none') {
             <a
               mat-button
               ngxButton
@@ -80,18 +79,33 @@
           }
         }
         <div class="utilities">
-          <button mat-icon-button aria-label="Choose theme" [matMenuTriggerFor]="paletteMenu">
-            <mat-icon>palette</mat-icon>
+          <button
+            type="button"
+            mat-icon-button
+            class="account-menu-trigger"
+            [attr.aria-label]="vm.role === 'none' ? 'Choose theme' : 'Account menu'"
+            [matMenuTriggerFor]="accountMenu"
+          >
+            <span class="account-avatar" aria-hidden="true">
+              @if (vm.role !== 'none' && account.avatar(); as photo) {
+                <img [src]="photo" alt="" referrerpolicy="no-referrer"
+                     (error)="account.markPhotoUnavailable(photo)" />
+              } @else if (vm.role !== 'none' && account.initials()) {
+                {{ account.initials() }}
+              } @else {
+                <mat-icon>person</mat-icon>
+              }
+            </span>
           </button>
-          <mat-menu #paletteMenu="matMenu" class="ngx-design-system-overlay">
+          <mat-menu #accountMenu="matMenu" class="ngx-design-system-overlay">
             <button
               mat-menu-item
               role="menuitemcheckbox"
               [attr.aria-checked]="palette.darkMode()"
               (click)="palette.darkMode.set(!palette.darkMode())"
             >
-              <mat-icon>{{ palette.darkMode() ? 'dark_mode' : 'light_mode' }}</mat-icon
-              >Dark mode
+              <mat-icon>{{ palette.darkMode() ? 'dark_mode' : 'light_mode' }}</mat-icon>
+              Dark Mode
             </button>
             @for (theme of themes; track theme.name) {
               <button
@@ -108,7 +122,27 @@
                 {{ theme.displayName }}
               </button>
             }
+            @if (vm.role !== 'none') {
+              @if (hasLocalSettings) {
+                <a mat-menu-item routerLink="/settings" (click)="closeNavigation()">
+                  <mat-icon>settings</mat-icon>
+                  Settings
+                </a>
+              } @else {
+                <a mat-menu-item href="https://admin.ngx-workshop.io/settings">
+                  <mat-icon>settings</mat-icon>
+                  Settings
+                </a>
+              }
+              <button mat-menu-item type="button" [disabled]="signingOut()" (click)="signOut()">
+                <mat-icon>logout</mat-icon>
+                Sign Out
+              </button>
+            }
           </mat-menu>
+          @if (signOutFailed()) {
+            <span class="sign-out-error" role="alert">Couldn’t sign out. Try again.</span>
+          }
           @if (vm.role === 'none') {
             <button
               mat-flat-button

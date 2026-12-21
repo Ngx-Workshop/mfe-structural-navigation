@@ -117,3 +117,14 @@ node testing/build/check-federation.cjs ../mfe-structural-header/dist/mfe-struct
 
 This also loads both components concurrently with a shared scope in both
 provider registration orders.
+
+## Workshop account menu
+
+The navigation rail shares the shell's theme picker and user metadata. Guests
+can switch between Academy and Rewind, toggle Dark Mode or sign in. The signed-in
+menu adds Settings and Sign Out. The avatar prefers a profile photo, then linked
+Google and GitHub photos, then initials. Settings uses the local route if available
+and falls back to the admin site.
+
+The host registers both theme families before initializing the picker. The
+standalone preview supplies the same configuration in its own bootstrap.

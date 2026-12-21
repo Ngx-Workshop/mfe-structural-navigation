@@ -84,6 +84,18 @@ module.exports = withModuleFederationPlugin({
       requiredVersion: '21.0.6',
     },
 
+    '@tmdjr/ngx-user-metadata': {
+      singleton: true,
+      strictVersion: true,
+      requiredVersion: '21.0.7',
+    },
+
+    '@tmdjr/ngx-workshop-logger': {
+      singleton: true,
+      strictVersion: true,
+      requiredVersion: '0.4.0',
+    },
+
     '@tmdjr/ngx-navigational-list': {
       singleton: true,
       strictVersion: true,

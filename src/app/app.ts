@@ -2,6 +2,7 @@ import { AsyncPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   DOCUMENT,
   inject,
   Input,
@@ -12,13 +13,31 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import {
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+} from '@angular/router';
 import type { StructuralOverrideMode } from '@tmdjr/ngx-mfe-orchestrator-contracts';
-import { NgxNavigationalListService, StructuralSubtype } from '@tmdjr/ngx-navigational-list';
+import {
+  NgxNavigationalListService,
+  StructuralSubtype,
+} from '@tmdjr/ngx-navigational-list';
 import { ThemePickerService } from '@tmdjr/ngx-theme-picker';
 import { NgxButton } from '@tmdjr/ngx-workshop-design-system';
-import { BehaviorSubject, combineLatest, filter, of, switchMap, tap } from 'rxjs';
+import {
+  BehaviorSubject,
+  combineLatest,
+  filter,
+  finalize,
+  of,
+  switchMap,
+  tap,
+} from 'rxjs';
 import { MenuDeviconComponent } from './devicon.component';
+import { NavigationAccount } from './navigation-account';
+import { workshopThemes } from './workshop-themes';
 
 type UserRole = 'admin' | 'publisher' | 'regular' | 'none';
 
@@ -26,14 +45,15 @@ type UserRole = 'admin' | 'publisher' | 'regular' | 'none';
   selector: 'ngx-navigation-mfe',
   imports: [
     AsyncPipe,
+    MenuDeviconComponent,
     MatButtonModule,
     MatIcon,
     MatMenuModule,
     RouterLink,
     RouterLinkActive,
     NgxButton,
-    MenuDeviconComponent,
   ],
+  providers: [NavigationAccount],
   host: { class: 'ngx-design-system', '[attr.data-mode]': 'mode$.value' },
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -44,9 +64,17 @@ export class App {
   private readonly navigation = inject(NgxNavigationalListService);
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly triggers = viewChildren(MatMenuTrigger);
   readonly palette = inject(ThemePickerService);
-  readonly themes = ThemePickerService.THEMES;
+  readonly themes = workshopThemes;
+  protected readonly account = inject(NavigationAccount);
+  protected readonly signingOut = signal(false);
+  protected readonly signOutFailed = signal(false);
+
+  protected get hasLocalSettings(): boolean {
+    return this.router.config.some((route) => route.path === 'settings');
+  }
   readonly mobileOpen = signal(false);
   readonly mode$ = new BehaviorSubject<StructuralOverrideMode>('disabled');
   readonly role$ = new BehaviorSubject<UserRole>('none');
@@ -99,9 +127,29 @@ export class App {
       ?.focus();
   }
 
+  protected signOut(): void {
+    if (this.signingOut()) return;
+    this.signingOut.set(true);
+    this.signOutFailed.set(false);
+    this.account
+      .signOut()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.signingOut.set(false))
+      )
+      .subscribe({
+        next: () => this.redirectToLogin(),
+        error: () => this.signOutFailed.set(true),
+      });
+  }
+
   redirectToLogin(): void {
-    const redirect = encodeURIComponent(this.doc.defaultView?.location.href ?? '/');
-    this.doc.defaultView?.location.assign(`https://auth.ngx-workshop.io?redirect=${redirect}`);
+    const redirect = encodeURIComponent(
+      this.doc.defaultView?.location.href ?? '/'
+    );
+    this.doc.defaultView?.location.assign(
+      `https://auth.ngx-workshop.io?redirect=${redirect}`
+    );
   }
 }
 
